@@ -33,31 +33,70 @@
 </div>
 <script>
 $(document).ready(function() {
-$('#loginForm').on('submit', function(e) {
-e.preventDefault();
-let username = $('#username').val();
-let password = $('#password').val();
-let btn = $('#btnSubmit');
-let originalContent = btn.html();
-// เปลี่ยนสถานะปุ่มเป็นกำลังโหลด
-btn.html('กำลังตรวจสอบ...').prop('disabled', true).addClass('opacity-70 cursor-not-allowed');
-// จำลองการส่งข้อมูล (รอ 1 วินาที)
-setTimeout(() => {
-btn.html(originalContent).prop('disabled', false).removeClass('opacity-70 cursor-not-allowed');
-// เช็คเงื่อนไขจำลอง (ถ้าเป็น admin / 1234 ให้ผ่าน)
-if(username === 'admin' && password === '1234') {
-$.confirm({
-title: '🎉 สำเร็จ!', content: 'กำลังพาท่านไปหน้าจัดการข้อมูล...', type: 'green', theme: 'modern',
-buttons: { ok: { text: 'ไปที่ Dashboard', btnClass: 'btn-green' } }
-});
-} else {
-$.confirm({
-title: '🚨 ข้อผิดพลาด!', content: 'ข้อมูลไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง', type: 'red', theme: 'modern',
-buttons: { tryAgain: { text: 'ลองอีกครั้ง', btnClass: 'btn-red' } }
-});
-}
-}, 1000);
-});
+    $('#loginForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        let username = $('#username').val();
+        let password = $('#password').val();
+        let btn = $('#btnSubmit');
+        let originalContent = btn.html();
+
+        // เปลี่ยนสถานะปุ่มเป็นกำลังโหลด
+        btn.html('กำลังตรวจสอบ...').prop('disabled', true).addClass('opacity-70 cursor-not-allowed');
+
+        // ส่งข้อมูลผ่าน AJAX ไปยัง Backend
+        $.ajax({
+            url: 'api/auth_login.php',
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                username: username,
+                password: password
+            },
+            success: function(response) {
+                // คืนค่าปุ่มกลับมา
+                btn.html(originalContent).prop('disabled', false).removeClass('opacity-70 cursor-not-allowed');
+
+                if(response.status === 'success') {
+                    $.confirm({
+                        title: '🎉 สำเร็จ!', 
+                        content: response.message, 
+                        type: 'green', 
+                        theme: 'modern',
+                        buttons: { 
+                            ok: { 
+                                text: 'ไปที่ Dashboard', 
+                                btnClass: 'btn-green',
+                                action: function() {
+                                    window.location.href = 'dashboard.php'; // เปลี่ยนหน้าเมื่อ Login สำเร็จ
+                                }
+                            } 
+                        }
+                    });
+                } else {
+                    $.confirm({
+                        title: '🚨 ข้อผิดพลาด!', 
+                        content: response.message, 
+                        type: 'red', 
+                        theme: 'modern',
+                        buttons: { 
+                            tryAgain: { text: 'ลองอีกครั้ง', btnClass: 'btn-red' } 
+                        }
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                btn.html(originalContent).prop('disabled', false).removeClass('opacity-70 cursor-not-allowed');
+                $.confirm({
+                    title: '🚨 ระบบขัดข้อง!', 
+                    content: 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง', 
+                    type: 'red', 
+                    theme: 'modern',
+                    buttons: { close: { text: 'ปิด', btnClass: 'btn-red' } }
+                });
+            }
+        });
+    });
 });
 </script>
 </body>

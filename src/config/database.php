@@ -1,7 +1,7 @@
 <?php
 // 🚨 โฮสต์ไม่ใช่ localhost แต่เป็นชื่อ Service ใน docker-compose.yml
 $host = 'db';
-$dbname = 'sports_borrow_db';
+$dbname = 'sports_app_db';
 $username = 'dev_user';
 $password = 'dev_password';
 try {
